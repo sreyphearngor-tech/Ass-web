@@ -55,6 +55,7 @@ textarea {
 .mini-item img { width: 50px; height: 45px; border-radius: 8px; object-fit: cover; }
 .totals p { display: flex; justify-content: space-between; margin: 10px 0; color: #444; }
 .totals .grand { font-weight: 700; color: var(--dark); border-top: 1px solid #eee; padding-top: 10px; }
+.checkout-error { min-height: 1.4em; margin: 8px 0; color: #b42318; font-size: .9rem; }
 
 @media (max-width: 800px) { .checkout-layout { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {

@@ -1,4 +1,36 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const continueButton = document.getElementById("continue-to-payment");
+  if (continueButton) {
+    continueButton.addEventListener("click", () => {
+      const errorMessage = document.getElementById("checkout-error");
+      const addressInput = document.getElementById("delivery-address");
+      const address = addressInput.value.trim();
+      errorMessage.textContent = "";
+      if (getCart().length === 0) {
+        errorMessage.textContent = "Your cart is empty. Add items before continuing to payment.";
+        return;
+      }
+      if (!address) {
+        errorMessage.textContent = "Enter a delivery address before continuing.";
+        addressInput.focus();
+        return;
+      }
+
+      try {
+        const selectedTime = document.querySelector('input[name="time"]:checked');
+        localStorage.setItem("tastehub_checkout", JSON.stringify({
+          address,
+          deliveryTime: selectedTime ? selectedTime.value : "ASAP",
+          notes: document.getElementById("order-notes").value.trim()
+        }));
+        window.location.href = "Paymentpage.html";
+      } catch (error) {
+        console.error("Could not save checkout details:", error);
+        errorMessage.textContent = "Checkout details could not be saved. Please try again.";
+      }
+    });
+  }
+
   const mapElement = document.getElementById("delivery-map");
   const addressInput = document.getElementById("delivery-address");
   const locateButton = document.getElementById("show-address-map");

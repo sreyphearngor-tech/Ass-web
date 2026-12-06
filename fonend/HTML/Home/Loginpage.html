@@ -197,6 +197,9 @@
 
   tabs.forEach(t => t.addEventListener("click", () => setMode(t.dataset.tab)));
 
+  const requestedMode = new URLSearchParams(location.search).get("mode");
+  if (requestedMode === "register") setMode("register");
+
   passwordToggle.addEventListener("click", () => {
     const showing = passwordInput.type === "password";
     passwordInput.type = showing ? "text" : "password";

@@ -55,18 +55,19 @@
     <div class="card block">
       <h4>Delivery Time</h4>
       <div class="time-options">
-        <label class="time-option"><input type="radio" name="time" checked> ASAP <small class="muted">(30-45 min)</small></label>
-        <label class="time-option"><input type="radio" name="time"> Later Today <small class="muted">(1-2 PM)</small></label>
-        <label class="time-option"><input type="radio" name="time"> Tomorrow</label>
+        <label class="time-option"><input type="radio" name="time" value="ASAP" checked> ASAP <small class="muted">(30-45 min)</small></label>
+        <label class="time-option"><input type="radio" name="time" value="Later Today"> Later Today <small class="muted">(1-2 PM)</small></label>
+        <label class="time-option"><input type="radio" name="time" value="Tomorrow"> Tomorrow</label>
       </div>
     </div>
 
     <div class="card block">
       <h4>Order Notes <span class="muted">(Optional)</span></h4>
-      <textarea placeholder="e.g. Leave at the door..."></textarea>
+      <textarea id="order-notes" placeholder="e.g. Leave at the door..."></textarea>
     </div>
 
-    <button class="btn btn-block" onclick="location.href='Paymentpage.html'">Continue to Payment →</button>
+    <p class="checkout-error" id="checkout-error" role="alert" aria-live="polite"></p>
+    <button class="btn btn-block" id="continue-to-payment" type="button">Continue to Payment →</button>
   </div>
 
   <aside class="card summary">

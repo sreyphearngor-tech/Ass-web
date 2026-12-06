@@ -43,6 +43,7 @@ http.createServer((request, response) => {
     });
     response.end(content);
   });
-}).listen(5500, "127.0.0.1", () => {
+}).listen(5500, "0.0.0.0", () => {
   console.log("Yummy KH frontend: http://127.0.0.1:5500/fonend/HTML/Home/Mainpage.html");
+  console.log("To use on a phone, open the same page using this computer's local network IP address.");
 });

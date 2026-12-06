@@ -18,12 +18,15 @@
 .brands { margin-left: auto; font-size: .75rem; color: var(--muted); }
 
 .card-form { padding: 18px; display: grid; gap: 12px; margin-bottom: 16px; }
+.card-form label { color: #444; font-size: .85rem; font-weight: 600; }
+.card-form[hidden] { display: none; }
 .card-form input {
   padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: .95rem;
 }
 .card-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
 .secure { text-align: center; margin: 10px 0 20px; }
+.payment-error { min-height: 1.4em; margin: 8px 0; color: #b42318; font-size: .9rem; }
 .pay-btns { display: flex; gap: 12px; }
 .pay-btns .btn { flex: 1; }
 

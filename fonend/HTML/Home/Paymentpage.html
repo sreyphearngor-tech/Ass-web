@@ -52,19 +52,28 @@
     </div>
 
     <div class="card card-form" id="card-form">
-      <input placeholder="Card number" maxlength="19" id="card-number">
+      <label for="card-number">Card number</label>
+      <input placeholder="1234 5678 9012 3456" maxlength="23" id="card-number" inputmode="numeric" autocomplete="cc-number">
       <div class="row">
-        <input placeholder="MM/YY" maxlength="5">
-        <input placeholder="CVV" maxlength="4">
+        <div>
+          <label for="card-expiry">Expiry date</label>
+          <input placeholder="MM/YY" maxlength="5" id="card-expiry" inputmode="numeric" autocomplete="cc-exp">
+        </div>
+        <div>
+          <label for="card-cvv">Security code</label>
+          <input placeholder="CVV" maxlength="4" id="card-cvv" inputmode="numeric" autocomplete="cc-csc">
+        </div>
       </div>
-      <input placeholder="Name on card">
+      <label for="card-name">Name on card</label>
+      <input placeholder="Name on card" id="card-name" autocomplete="cc-name">
     </div>
 
-    <p class="secure muted">🔒 Your payment information is secure and encrypted.</p>
+    <p class="secure muted">Demo checkout only. No payment is processed, and card details are not saved.</p>
+    <p class="payment-error" id="payment-error" role="alert" aria-live="polite"></p>
 
     <div class="pay-btns">
       <button class="btn btn-outline" onclick="location.href='Checkoutpage.html'">← Back</button>
-      <button class="btn" id="pay-now">Pay Now →</button>
+      <button class="btn" id="pay-now" type="button">Complete Order →</button>
     </div>
   </div>
 
@@ -98,27 +107,113 @@
 <script src="../../javascript/main.js"></script>
 <script src="../../javascript/cart.js"></script>
 <script>
-  // Show card form only when card is selected
   const cardForm = document.getElementById("card-form");
+  const paymentError = document.getElementById("payment-error");
+  const payButton = document.getElementById("pay-now");
+  const cardInputs = [
+    document.getElementById("card-number"),
+    document.getElementById("card-expiry"),
+    document.getElementById("card-cvv"),
+    document.getElementById("card-name")
+  ];
+
+  function updatePaymentMethod() {
+    const selected = document.querySelector('input[name="pay"]:checked');
+    const useCard = selected && selected.value === "card";
+    cardForm.hidden = !useCard;
+    cardInputs.forEach(input => {
+      input.required = Boolean(useCard);
+    });
+    document.querySelectorAll(".method").forEach(method => {
+      method.classList.toggle("active", method.contains(selected));
+    });
+    paymentError.textContent = "";
+  }
+
   document.querySelectorAll('input[name="pay"]').forEach(radio => {
     radio.addEventListener("change", () => {
-      cardForm.style.display = radio.value === "card" ? "grid" : "none";
-      document.querySelectorAll(".method").forEach(m => m.classList.remove("active"));
-      radio.closest(".method").classList.add("active");
+      updatePaymentMethod();
     });
   });
 
-  // Pay: clear cart and go to order page
-  document.getElementById("pay-now").onclick = () => {
-    localStorage.setItem("tastehub_last_order", JSON.stringify({
-      id: "#TH" + Math.floor(100000 + Math.random() * 900000),
-      items: getCart(),
-      total: getTotals().total,
-      date: new Date().toISOString()
-    }));
-    saveCart([]);
-    location.href = "Orderpage.html";
-  };
+  updatePaymentMethod();
+
+  payButton.addEventListener("click", () => {
+    const cart = getCart();
+    if (!cart.length) {
+      paymentError.textContent = "Your cart is empty. Add items before completing an order.";
+      return;
+    }
+    let checkout;
+    try {
+      checkout = JSON.parse(localStorage.getItem("tastehub_checkout") || "{}");
+    } catch (error) {
+      console.error("Could not read checkout details:", error);
+      paymentError.textContent = "Checkout details could not be read. Return to checkout and try again.";
+      return;
+    }
+    if (!checkout.address) {
+      paymentError.textContent = "Enter your delivery details on the checkout page before completing an order.";
+      return;
+    }
+
+    const selected = document.querySelector('input[name="pay"]:checked');
+    if (!selected) {
+      paymentError.textContent = "Choose a payment method to continue.";
+      return;
+    }
+    if (selected.value === "card") {
+      const digits = cardInputs[0].value.replace(/\D/g, "");
+      if (digits.length < 13 || digits.length > 19) {
+        paymentError.textContent = "Enter a valid card number.";
+        cardInputs[0].focus();
+        return;
+      }
+      const expiry = cardInputs[1].value.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+      if (!expiry) {
+        paymentError.textContent = "Enter an expiry date in MM/YY format.";
+        cardInputs[1].focus();
+        return;
+      }
+      const expirationYear = 2000 + Number(expiry[2]);
+      const expirationMonth = Number(expiry[1]);
+      const now = new Date();
+      if (expirationYear < now.getFullYear() ||
+          (expirationYear === now.getFullYear() && expirationMonth < now.getMonth() + 1)) {
+        paymentError.textContent = "This card has expired.";
+        cardInputs[1].focus();
+        return;
+      }
+      if (!/^\d{3,4}$/.test(cardInputs[2].value.trim())) {
+        paymentError.textContent = "Enter a valid 3- or 4-digit security code.";
+        cardInputs[2].focus();
+        return;
+      }
+      if (!cardInputs[3].value.trim()) {
+        paymentError.textContent = "Enter the name shown on the card.";
+        cardInputs[3].focus();
+        return;
+      }
+    }
+
+    try {
+      const order = {
+        id: "#TH" + Math.floor(100000 + Math.random() * 900000),
+        items: cart,
+        total: getTotals().total,
+        paymentMethod: selected.value,
+        delivery: checkout,
+        date: new Date().toISOString()
+      };
+      localStorage.setItem("tastehub_last_order", JSON.stringify(order));
+      saveCart([]);
+      localStorage.removeItem("tastehub_checkout");
+      window.location.href = "Orderpage.html";
+    } catch (error) {
+      console.error("Could not complete the order:", error);
+      paymentError.textContent = "The order could not be completed. Please try again.";
+    }
+  });
 </script>
 </body>
 </html>

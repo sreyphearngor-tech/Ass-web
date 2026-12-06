@@ -823,3 +823,68 @@ document.addEventListener("DOMContentLoaded", () => {
     if (window.innerWidth > 1100) closeMenu();
   });
 });
+const foodWheel = document.querySelector("#food-wheel");
+
+if (foodWheel) {
+  const dishes = [
+    ["Beef Lok Lak", "../../../asset/khmerpic/khmerpic/beffloklak.jpg", "#f45e5e"],
+    ["Kuy Teav", "../../../asset/khmerpic/khmerpic/kuytev.jpg", "#fc9a63"],
+    ["Fish Amok", "../../../asset/khmerpic/khmerpic/ahmok.jpg", "#f56e2e"],
+    ["Udon", "../../../asset/khmerpic/japenpic/Udon.jpg", "#94ac20"],
+    ["Ramen", "../../../asset/khmerpic/japenpic/Ramen.jpg", "#93ae75"],
+    ["Sushi", "../../../asset/khmerpic/japenpic/shusi.jpg", "#f7d297"],
+  ];
+  const hero = document.querySelector(".foodstop-hero");
+  const mainImage = document.querySelector("#food-main-image");
+  const dishName = document.querySelector("#food-dish-name");
+  let activeIndex = 0;
+  foodWheel.innerHTML = dishes.map((dish, index) =>
+    '<button type="button" style="--i: ' + index + '" data-index="' + index + '" ' +
+    'aria-label="Show ' + dish[0] + '" aria-pressed="false">' +
+    '<img src="' + dish[1] + '" alt=""></button>'
+  ).join("");
+  function selectDish(index) {
+    activeIndex = (index + dishes.length) % dishes.length;
+    const [name, image, color] = dishes[activeIndex];
+    mainImage.src = image;
+    mainImage.alt = name;
+    dishName.textContent = name;
+    hero.style.setProperty("--dish-color", color);
+    foodWheel.style.setProperty("--wheel-turn", String(-activeIndex * 60) + "deg");
+    foodWheel.querySelectorAll("button").forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(i === activeIndex));
+    });
+  }
+  foodWheel.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-index]");
+    if (button) selectDish(Number(button.dataset.index));
+  });
+  document.querySelector("#food-prev").addEventListener("click", () => selectDish(activeIndex - 1));
+  document.querySelector("#food-next").addEventListener("click", () => selectDish(activeIndex + 1));
+  let scrollCooldown = false;
+  hero.addEventListener("wheel", (event) => {
+    if (Math.abs(event.deltaY) < 8 || scrollCooldown) return;
+    event.preventDefault();
+    scrollCooldown = true;
+    selectDish(activeIndex + (event.deltaY > 0 ? 1 : -1));
+    window.setTimeout(() => {
+      scrollCooldown = false;
+    }, 400);
+  }, { passive: false });
+
+  let autoSpinTimer;
+  function startAutoSpin() {
+    window.clearInterval(autoSpinTimer);
+    autoSpinTimer = window.setInterval(() => {
+      selectDish(activeIndex + 1);
+    }, 3500);
+  }
+
+  foodWheel.addEventListener("click", startAutoSpin);
+  document.querySelector("#food-prev").addEventListener("click", startAutoSpin);
+  document.querySelector("#food-next").addEventListener("click", startAutoSpin);
+  hero.addEventListener("wheel", startAutoSpin, { passive: true });
+
+  selectDish(activeIndex);
+  startAutoSpin();
+}

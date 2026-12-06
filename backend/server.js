@@ -3,6 +3,7 @@ require("dotenv").config({ path: require("path").join(__dirname, ".env") });
 const crypto = require("crypto");
 const fs = require("fs");
 const express = require("express");
+const net = require("net");
 const path = require("path");
 const { promisify } = require("util");
 const { OAuth2Client } = require("google-auth-library");
@@ -10,7 +11,10 @@ const { OAuth2Client } = require("google-auth-library");
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientConfigured = typeof googleClientId === "string" &&
   /^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(googleClientId);
-const sessionSecret = process.env.SESSION_SECRET;
+const configuredSessionSecret = process.env.SESSION_SECRET;
+const sessionSecret = configuredSessionSecret && Buffer.byteLength(configuredSessionSecret) >= 32
+  ? configuredSessionSecret
+  : crypto.randomBytes(32).toString("hex");
 const frontendOrigin = process.env.FRONTEND_ORIGIN || "http://127.0.0.1:5500";
 const port = Number(process.env.PORT) || 5501;
 const usersFile = process.env.USER_STORE_PATH || path.join(__dirname, "users.json");
@@ -19,22 +23,42 @@ const sessionLifetimeSeconds = 60 * 60 * 24 * 30;
 const scrypt = promisify(crypto.scrypt);
 const dummySalt = crypto.randomBytes(16);
 
-if (!sessionSecret || Buffer.byteLength(sessionSecret) < 32) {
-  throw new Error("Set SESSION_SECRET to a random value of at least 32 characters in backend/.env.");
+if (!configuredSessionSecret || Buffer.byteLength(configuredSessionSecret) < 32) {
+  console.warn("SESSION_SECRET is not configured. Using a temporary development secret; set it in backend/.env for persistent sessions.");
 }
 
 const googleClient = googleClientConfigured ? new OAuth2Client(googleClientId) : null;
 const app = express();
 
+function isAllowedDevelopmentOrigin(origin) {
+  let url;
+  try {
+    url = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "http:" || url.port !== "5500") return false;
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return true;
+  if (net.isIP(url.hostname) !== 4) return false;
+
+  const octets = url.hostname.split(".").map(Number);
+  return octets[0] === 10 ||
+    (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||
+    (octets[0] === 192 && octets[1] === 168);
+}
+
 app.disable("x-powered-by");
 app.use((request, response, next) => {
   const origin = request.get("origin");
-  if (origin && origin !== frontendOrigin) {
+  const allowedOrigin = origin === frontendOrigin || (origin && isAllowedDevelopmentOrigin(origin))
+    ? origin
+    : frontendOrigin;
+  if (origin && allowedOrigin !== origin) {
     response.status(403).json({ error: "Origin is not allowed." });
     return;
   }
 
-  response.setHeader("Access-Control-Allow-Origin", frontendOrigin);
+  response.setHeader("Access-Control-Allow-Origin", allowedOrigin);
   response.setHeader("Access-Control-Allow-Credentials", "true");
   response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   response.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -266,6 +290,6 @@ app.use((error, request, response, next) => {
   });
 });
 
-app.listen(port, "127.0.0.1", () => {
-  console.log(`Yummy KH auth API listening at http://127.0.0.1:${port}`);
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Yummy KH auth API listening on port ${port}`);
 });

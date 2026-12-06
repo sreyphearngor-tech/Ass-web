@@ -8,36 +8,70 @@
   <link rel="stylesheet" href="../../CSS/Mainhomepage.css">
 </head>
 <body>
-<nav class="navbar home-navbar" data-menu-open="false">
+<nav class="navbar home-navbar foodstop-navbar" data-menu-open="false">
   <a href="Mainpage.html" class="logo">Yummy <span>KH</span></a>
-  <button class="home-nav-toggle" type="button" aria-expanded="false" aria-controls="home-navigation">
+
+  <button
+    class="home-nav-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="home-navigation"
+  >
     <span aria-hidden="true">☰</span> Menu
   </button>
+
   <div class="home-nav-panel" id="home-navigation">
     <div class="nav-links">
       <a href="Mainpage.html" class="active">Home</a>
       <a href="#popular">Menu</a>
       <a href="#offers">Offers</a>
     </div>
-    <input class="search" id="dish-search" type="search" placeholder="Search food, dishes..." aria-label="Search food and dishes">
+    <input
+      class="search"
+      id="dish-search"
+      type="search"
+      placeholder="Search food, dishes..."
+      aria-label="Search food and dishes"
+    >
   </div>
+
   <div class="nav-icons">
-    <a class="favorite-link" href="Favoritepage.html" aria-label="View favorite dishes">♡<span class="badge favorite-badge" id="favorite-count" hidden>0</span></a>
-    <a href="Cartpage.html" class="cart-link">🛒<span class="badge">0</span></a>
-    <a class="avatar" href="Profilepage.html" aria-label="View profile" title="Profile">👤</a>
+    <a class="favorite-link" href="Favoritepage.html" aria-label="View favorite dishes">
+      ♡<span class="badge favorite-badge" id="favorite-count" hidden>0</span>
+    </a>
+    <a href="Cartpage.html" class="cart-link" aria-label="View cart">🛒</a>
+    <a class="avatar" href="Profilepage.html" aria-label="View profile">👤</a>
   </div>
 </nav>
-<section class="hero">
-  <div class="hero-text">
-    <p class="tag">Delicious Food For A Better You</p>
-    <h1>Good Food <span>Great Mood</span></h1>
-    <p class="sub">Fresh ingredients. Delicious flavors. Delivered with love.</p>
-    <div class="hero-btns">
-      <a href="#popular" class="btn">Order Now →</a>
-      <button class="btn btn-outline">▶ Watch Video</button>
+
+<section class="foodstop-hero">
+  <div class="foodstop-copy">
+    <p class="foodstop-eyebrow">FRESH FOOD, BETTER MOOD</p>
+    <h1>Delicious.<br><span>One stop destination</span></h1>
+    <p>Order delicious food or reserve a table from the comfort of your home.</p>
+
+    <div class="foodstop-actions">
+      <a class="btn btn-outline" href="#offers">Book a table</a>
+      <a class="btn" href="#popular">Order now!</a>
+    </div>
+
+    <p class="foodstop-tagline">One stop, Many routes</p>
+  </div>
+
+  <div class="foodstop-stage">
+    <div class="food-wheel" id="food-wheel" aria-label="Choose a dish"></div>
+    <img
+      class="foodstop-main-dish"
+      id="food-main-image"
+      src="../../../asset/khmerpic/khmerpic/beffloklak.jpg"
+      alt="Beef Lok Lak"
+    >
+    <div class="foodstop-controls">
+      <button type="button" id="food-prev" aria-label="Previous dish">‹</button>
+      <span id="food-dish-name">Healthy Salads</span>
+      <button type="button" id="food-next" aria-label="Next dish">›</button>
     </div>
   </div>
-  <img class="hero-img" src="../../../asset/khmerpic/khmerpic/beffloklak.jpg" alt="Beef Lok Lak">
 </section>
 <section class="categories">
   <button class="cat active" data-category="all">All</button>
